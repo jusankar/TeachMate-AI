@@ -1,0 +1,6 @@
+{
+  "name": "TeachMate AI",
+  "description": "AI-powered teaching, training, and practical lab copilot for technical trainers and educators.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

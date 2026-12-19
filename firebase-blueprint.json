@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private trainer profile and application settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "experienceSummary": { "type": "string", "maxLength": 2000 },
+        "preferredTone": { "type": "string", "enum": ["conversational", "structured", "hands-on", "academic"] },
+        "defaultTheme": { "type": "string", "enum": ["light", "dark"] },
+        "liveDefaultDark": { "type": "boolean" },
+        "transcriptRetention": { "type": "string", "enum": ["none", "session_only", "save_to_history"] },
+        "fontSize": { "type": "string", "enum": ["sm", "md", "lg", "xl"] },
+        "preferredModel": { "type": "string", "enum": ["auto", "gemini-helium", "gemini-3.5-flash-lite", "gemini-4-hydrogen"] },
+        "autoFallbackModel": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "defaultTheme", "liveDefaultDark", "transcriptRetention", "fontSize", "createdAt", "updatedAt"]
+    },
+    "Program": {
+      "title": "Program",
+      "description": "Optional top-level training program grouping multiple courses.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "targetAudience": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Generic course container supporting any subject, duration, and hierarchy.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "educationLevel": { "type": "string", "maxLength": 120 },
+        "technicalBackground": { "type": "string", "maxLength": 300 },
+        "durationLabel": { "type": "string", "maxLength": 120 },
+        "meetingCount": { "type": "integer" },
+        "moduleCount": { "type": "integer" },
+        "learningObjectives": { "type": "array" },
+        "toolsAndLanguages": { "type": "array" },
+        "teachingApproach": { "type": "string", "maxLength": 500 },
+        "additionalInstructions": { "type": "string", "maxLength": 2000 },
+        "syllabusText": { "type": "string", "maxLength": 12000 },
+        "modules": { "type": "array" },
+        "assessmentPolicy": { "type": "object" },
+        "status": { "type": "string", "enum": ["draft", "active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "subject", "meetingCount", "status", "createdAt", "updatedAt"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "A scheduled teaching session within a course supporting multi-topic planning.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleTitle": { "type": "string", "maxLength": 180 },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "objective": { "type": "string", "maxLength": 1000 },
+        "durationMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "ready", "in_progress", "paused", "completed"] },
+        "isReady": { "type": "boolean" },
+        "recapFromPrevious": { "type": "string", "maxLength": 2000 },
+        "trainerNotes": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "orderIndex", "title", "durationMinutes", "status", "isReady", "createdAt", "updatedAt"]
+    },
+    "Topic": {
+      "title": "Topic",
+      "description": "Approved teaching content (sections A-H) and practical lab workflow for a meeting topic.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "durationMinutes": { "type": "integer" },
+        "topicType": { "type": "string", "enum": ["theory", "practical", "mixed", "recap", "impromptu"] },
+        "isEssential": { "type": "boolean" },
+        "isApproved": { "type": "boolean" },
+        "sections": { "type": "object" },
+        "practicalActivity": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "meetingId", "orderIndex", "title", "durationMinutes", "topicType", "isEssential", "isApproved", "createdAt", "updatedAt"]
+    },
+    "SessionState": {
+      "title": "SessionState",
+      "description": "Separated live session and practical exercise progress state for seamless resumption.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionStatus": { "type": "string", "enum": ["not_started", "in_progress", "paused", "completed"] },
+        "currentTopicId": { "type": "string", "maxLength": 128 },
+        "currentSectionKey": { "type": "string", "maxLength": 64 },
+        "completedTopicIds": { "type": "array" },
+        "completedSectionKeys": { "type": "array" },
+        "elapsedSeconds": { "type": "integer" },
+        "activePracticalTopicId": { "type": "string", "maxLength": 128 },
+        "currentStepIndex": { "type": "integer" },
+        "completedStepIndices": { "type": "array" },
+        "skippedStepIndices": { "type": "array" },
+        "errorHistory": { "type": "array" },
+        "liveTrainerNotes": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "meetingId", "sessionStatus", "elapsedSeconds", "currentStepIndex", "createdAt", "updatedAt"]
+    },
+    "ProjectContext": {
+      "title": "ProjectContext",
+      "description": "Cross-meeting project memory for multi-session build courses.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 180 },
+        "objectives": { "type": "string", "maxLength": 2000 },
+        "architectureDecisions": { "type": "array" },
+        "technologyChoices": { "type": "array" },
+        "completedFeatures": { "type": "array" },
+        "pendingFeatures": { "type": "array" },
+        "importantSnippets": { "type": "array" },
+        "knownIssues": { "type": "array" },
+        "testingStatus": { "type": "string", "maxLength": 500 },
+        "deploymentStatus": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "projectName", "createdAt", "updatedAt"]
+    },
+    "ReferenceDoc": {
+      "title": "ReferenceDoc",
+      "description": "Trainer-uploaded syllabus or technical reference material.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "docType": { "type": "string", "enum": ["syllabus", "documentation", "architecture", "cheatsheet", "other"] },
+        "content": { "type": "string", "maxLength": 24000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "title", "docType", "content", "createdAt", "updatedAt"]
+    },
+    "CopilotLog": {
+      "title": "CopilotLog",
+      "description": "AI copilot interactions, student questions, and live transcript logs.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["chat", "student_question", "transcript", "troubleshooting", "code_assist"] },
+        "prompt": { "type": "string", "maxLength": 4000 },
+        "response": { "type": "string", "maxLength": 12000 },
+        "metadata": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "category", "prompt", "response", "createdAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Course-configurable quizzes, coding exercises, rubrics, and results.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "assessmentType": { "type": "string", "enum": ["mcq", "knowledge_check", "coding_assignment", "practical_assignment", "homework", "code_review_checklist", "rubric"] },
+        "scoringWeight": { "type": "number" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "title", "assessmentType", "scoringWeight", "payload", "createdAt", "updatedAt"]
+    },
+    "SessionSummary": {
+      "title": "SessionSummary",
+      "description": "Post-meeting summary capturing coverage, issues, homework, and next prep notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingTitle": { "type": "string", "maxLength": 180 },
+        "actualDurationMinutes": { "type": "integer" },
+        "topicsCovered": { "type": "array" },
+        "practicalWorkCompleted": { "type": "array" },
+        "questionsAsked": { "type": "array" },
+        "problemsEncountered": { "type": "array" },
+        "pendingActivities": { "type": "array" },
+        "suggestedHomework": { "type": "array" },
+        "nextMeetingPrepNotes": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "meetingId", "meetingTitle", "actualDurationMinutes", "createdAt"]
+    },
+    "MeetingPresentation": {
+      "title": "MeetingPresentation",
+      "description": "Student-facing editable slide deck specification saved per meeting.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "meetingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "themeAccent": { "type": "string", "maxLength": 32 },
+        "slides": { "type": "array" },
+        "sourceContentHash": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isApproved": { "type": "boolean" },
+        "generationNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseId", "meetingId", "title", "slides", "sourceContentHash", "isApproved", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private trainer profile and workspace preferences."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Optional training programs owned by a trainer."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses owned by a trainer."
+    },
+    "/courses/{courseId}/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/Meeting" },
+      "description": "Meetings within a course."
+    },
+    "/courses/{courseId}/topics/{topicId}": {
+      "schema": { "$ref": "#/entities/Topic" },
+      "description": "Approved teaching topics and practical exercises."
+    },
+    "/courses/{courseId}/sessionStates/{meetingId}": {
+      "schema": { "$ref": "#/entities/SessionState" },
+      "description": "Separated live session and practical lab state."
+    },
+    "/courses/{courseId}/projectContext/{contextId}": {
+      "schema": { "$ref": "#/entities/ProjectContext" },
+      "description": "Cross-meeting project memory."
+    },
+    "/courses/{courseId}/referenceDocs/{docId}": {
+      "schema": { "$ref": "#/entities/ReferenceDoc" },
+      "description": "Uploaded or pasted reference documents."
+    },
+    "/courses/{courseId}/copilotLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CopilotLog" },
+      "description": "AI copilot chat, student questions, and transcripts."
+    },
+    "/courses/{courseId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Course-configurable assessments and rubrics."
+    },
+    "/courses/{courseId}/summaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/SessionSummary" },
+      "description": "Post-meeting summaries and continuity notes."
+    },
+    "/courses/{courseId}/presentations/{meetingId}": {
+      "schema": { "$ref": "#/entities/MeetingPresentation" },
+      "description": "Generated student-facing PowerPoint slide decks per meeting."
+    }
+  }
+}
