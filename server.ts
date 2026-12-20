@@ -26,6 +26,7 @@ import {
   buildPptxBuffer,
   buildPdfBuffer,
 } from './src/server/presentationExportService.ts';
+import { buildStudentLabPdfBuffer } from './src/server/labExportService.ts';
 import { extractDocumentTextFromBase64 } from './src/server/documentExtractService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -270,6 +271,55 @@ async function startServer() {
       const err = error as Error;
       console.error('PDF export error:', err);
       res.status(500).json({ error: err.message || 'Failed to export PDF file.' });
+    }
+  });
+
+  // 13. Export Student Lab Guide .pdf Binary (Simple Theory + Lab Steps + Code Snippets)
+  app.post('/api/export/lab-pdf', async (req, res) => {
+    try {
+      const { courseTitle, subject, toolsAndLanguages, meetingTitle, topic, projectName } =
+        req.body as {
+          courseTitle?: string;
+          subject?: string;
+          toolsAndLanguages?: string[];
+          meetingTitle?: string;
+          topic?: import('./src/types/teachmate.ts').Topic;
+          projectName?: string;
+        };
+
+      if (!topic || (!topic.practicalActivity && !topic.sections)) {
+        res
+          .status(400)
+          .json({ error: 'Topic must have practical lab steps or teaching sections to export.' });
+        return;
+      }
+
+      const buffer = await buildStudentLabPdfBuffer({
+        courseTitle: String(courseTitle || 'TeachMate AI Course'),
+        subject: String(subject || 'Technical Training'),
+        toolsAndLanguages: Array.isArray(toolsAndLanguages) ? toolsAndLanguages : [],
+        meetingTitle: String(meetingTitle || 'Lab Session'),
+        topic,
+        projectName: projectName ? String(projectName) : undefined,
+      });
+
+      const safeName =
+        String(topic.title || 'student-lab-guide')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 60) || 'student-lab-guide';
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${safeName}-lab-guide.pdf"`
+      );
+      res.send(buffer);
+    } catch (error) {
+      const err = error as Error;
+      console.error('Student Lab PDF export error:', err);
+      res.status(500).json({ error: err.message || 'Failed to export Student Lab PDF.' });
     }
   });
 

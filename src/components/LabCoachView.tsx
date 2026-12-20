@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   FlaskConical,
   HelpCircle,
   Loader2,
@@ -82,6 +83,7 @@ export const LabCoachView: React.FC<Props> = ({
   const [askAiReply, setAskAiReply] = useState<string | null>(null);
   const [loadingAi, setLoadingAi] = useState(false);
   const [generatingLab, setGeneratingLab] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -163,6 +165,25 @@ export const LabCoachView: React.FC<Props> = ({
       setError(err instanceof Error ? err.message : 'Failed to generate practical lab.');
     } finally {
       setGeneratingLab(false);
+    }
+  };
+
+  const handleDownloadLabPdf = async () => {
+    setDownloadingPdf(true);
+    setError(null);
+    try {
+      await aiApi.downloadLabPdf({
+        courseTitle: course.title,
+        subject: course.subject,
+        toolsAndLanguages: course.toolsAndLanguages,
+        meetingTitle: meeting.title,
+        topic: selectedTopic,
+        projectName: projectContext?.projectName,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to download Student Lab PDF.');
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -262,20 +283,36 @@ export const LabCoachView: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {activity && (
             <button
               type="button"
               onClick={() => setShowOverview(!showOverview)}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               {showOverview ? 'Hide 13-Point Overview' : '13-Point Lab Overview'}
+            </button>
+          )}
+          {(activity || selectedTopic.sections) && (
+            <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={handleDownloadLabPdf}
+              title="Download well-documented Theory, Lab Steps & Code Snippets PDF for students"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+            >
+              {downloadingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              {downloadingPdf ? 'Preparing PDF...' : 'Download Student PDF'}
             </button>
           )}
           <button
             type="button"
             onClick={() => onNavigate('live_workspace', meeting.id, selectedTopic.id)}
-            className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
           >
             Back to Live Mode
           </button>

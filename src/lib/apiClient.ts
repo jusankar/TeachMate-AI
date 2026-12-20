@@ -232,4 +232,38 @@ export const aiApi = {
     a.remove();
     URL.revokeObjectURL(url);
   },
+
+  downloadLabPdf: async (payload: {
+    courseTitle: string;
+    subject: string;
+    toolsAndLanguages?: string[];
+    meetingTitle: string;
+    topic: import('../types/teachmate').Topic;
+    projectName?: string;
+  }): Promise<void> => {
+    const res = await fetch('/api/export/lab-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error((err as { error?: string }).error || 'Failed to export Student Lab PDF.');
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const safeName =
+      (payload.topic.title || 'student-lab-guide')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60) || 'student-lab-guide';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${safeName}-lab-guide.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };
